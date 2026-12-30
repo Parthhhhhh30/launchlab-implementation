@@ -21,7 +21,7 @@ FastAPI owns rule-based transitions, validation and versioned workspace records.
 
 The optional Gemini integration is configured for `gemini-3.1-flash-lite`. Its key stays server-side. Evaluation records retain instructions, model, version, timestamp, token usage and output. Returned evidence IDs are checked against the fixtures.
 
-Public inference is limited to three calls per anonymous workspace and twelve globally per UTC day; failed calls count. There is no automatic paid-provider fallback. Actual availability and cost depend on the provider account's billing settings.
+The public demo has live inference disabled. On a private instance, inference is limited to three calls per anonymous workspace and twelve globally per UTC day; failed calls count. There is no automatic paid-provider fallback. Actual availability and cost depend on the provider account's billing settings.
 
 ## Run locally
 
@@ -32,7 +32,7 @@ pip install -r requirements-dev.txt
 python -m uvicorn server:app --reload
 ```
 
-Open `http://127.0.0.1:8000`. SQLite works without a cloud account. Live inference requires a privately configured server-side `GEMINI_API_KEY`. Hosted persistence requires a separate PostgreSQL database through `DATABASE_URL`.
+Open `http://127.0.0.1:8000`. SQLite works without a cloud account. Live inference requires `ENABLE_PRIVATE_GEMINI=true` and a server-side `GEMINI_API_KEY` outside Vercel. Hosted persistence requires a separate PostgreSQL database through `DATABASE_URL`.
 
 ```sh
 python -m pytest -q

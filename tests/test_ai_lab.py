@@ -62,6 +62,7 @@ def test_real_api_disabled_without_key(tmp_path,monkeypatch):
 
 def test_quota_and_persistent_result(tmp_path,monkeypatch):
     monkeypatch.setattr(server,'DBFILE',str(tmp_path/'quota.sqlite'))
+    monkeypatch.setenv("ENABLE_PRIVATE_GEMINI", "true")
     monkeypatch.setenv('GEMINI_API_KEY','FAKE_TEST_TOKEN')
     with TestClient(server.app) as c:
         c.get('/api/workspace')
@@ -86,9 +87,19 @@ def test_quota_and_persistent_result(tmp_path,monkeypatch):
 
 def test_origin_and_validation_of_model_endpoint(tmp_path,monkeypatch):
     monkeypatch.setattr(server,'DBFILE',str(tmp_path/'origin.sqlite'))
+    monkeypatch.setenv("ENABLE_PRIVATE_GEMINI", "true")
     monkeypatch.setenv('GEMINI_API_KEY','FAKE_TEST_TOKEN')
     with TestClient(server.app) as c:
         c.get('/api/workspace')
         assert c.post('/api/ai/run',json={'revision':0,'mode':'baseline'},headers={'origin':'https://malicious.example'}).status_code==403
         assert c.post('/api/ai/run',json={'revision':False,'mode':'baseline'}).status_code==422
         assert c.post('/api/ai/run',json={'revision':0,'mode':'automated_hire'}).status_code==422
+
+
+def test_public_demo_ignores_provider_key(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "unused-test-key")
+    monkeypatch.delenv("ENABLE_PRIVATE_GEMINI", raising=False)
+    assert not server._ai_key()
+    monkeypatch.setenv("ENABLE_PRIVATE_GEMINI", "true")
+    monkeypatch.setenv("VERCEL", "1")
+    assert not server._ai_key()

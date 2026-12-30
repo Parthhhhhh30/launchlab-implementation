@@ -172,6 +172,8 @@ def _safe_origin(request):
         raise HTTPException(403,'Cross-site request blocked')
 
 def _ai_key():
+    if os.getenv("ENABLE_PRIVATE_GEMINI") != "true" or os.getenv("VERCEL"):
+        return ""
     return os.environ.get('GEMINI_API_KEY','').strip()
 
 @app.get('/agent-lab')
