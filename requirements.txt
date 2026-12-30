@@ -1,2 +1,3 @@
-fastapi==0.115.12
+fastapi==0.170.8
+starlette==1.11.2
 psycopg[binary]==3.2.6
